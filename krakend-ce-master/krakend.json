@@ -1,0 +1,38 @@
+{
+    "version": 3,
+    "endpoints": [
+      {
+        "endpoint": "/country",
+        "method": "GET",
+        "output_encoding": "no-op",
+        "input_headers": ["payload", "jwt"],
+        "backend": [
+          {
+            "url_pattern": "/country",
+            "encoding": "no-op",
+            "sd": "static",
+            "method": "GET",
+            "host": ["http://web:8000"]
+          }
+        ],
+        "extra_config": {
+          "auth/validator": {
+            "alg": "RS256",
+            "roles_key": "type",
+            "roles": ["admin", "user"],
+            "jwk_url": "https://storage.yandexcloud.net/p-jwt/jwks.json"
+          },
+          "modifier/lua-endpoint": {
+            "sources": [
+              "pre.lua"
+            ],
+            "allow_open_libs": true,
+            "live": true
+          }
+        } 
+      }
+    ],
+    "telemetry": {
+      "logs": "DEBUG"
+    }
+  }
