@@ -5,11 +5,12 @@ import sys
 import time
 from functools import wraps
 from pathlib import Path
+from logging.handlers import RotatingFileHandler
 from typing import Any, Awaitable, Callable, TypeVar
 
 from src.config import settings
 
-from .formatters import ColorFormatter
+from .formatters import ColorFormatter, FileFormatter
 
 WHITE_COLOR = "\033[0m"
 BLACK_COLOR = "\033[30m"
@@ -32,13 +33,13 @@ console_handler = logging.StreamHandler(sys.stdout)
 console_handler.setFormatter(ColorFormatter(fmt, datefmt))
 logger.addHandler(console_handler)
 
-# file_handler = RotatingFileHandler(
-#     BASE_DIR / 'logs' / 'app_log.log',
-#     maxBytes=5 * 1024 * 1024,
-#     backupCount=3
-# )
-# file_handler.setFormatter(FileFormatter(fmt, datefmt))
-# logger.addHandler(file_handler)
+file_handler = RotatingFileHandler(
+    BASE_DIR / 'logs' / 'app_log.log',
+    maxBytes=5 * 1024 * 1024,
+    backupCount=3
+)
+file_handler.setFormatter(FileFormatter(fmt, datefmt))
+logger.addHandler(file_handler)
 
 
 def log_message(level: int, msg: str) -> str:

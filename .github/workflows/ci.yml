@@ -45,6 +45,7 @@ jobs:
           echo POSTGRES_PASSWORD_TEST=123 >> .env
           echo POSTGRES_HOST_TEST=db_test >> .env
           echo WAITING_TIME_DAY=14 >> .env
+          echo APPLICATION_NAME=promocode >> .env
           cat .env
 
       - name: Run isort
