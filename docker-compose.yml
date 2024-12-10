@@ -14,7 +14,6 @@ services:
 
   web:
     build: .
-    command: uvicorn src.main:app --port 8000 --host 0.0.0.0 --reload
     ports:
       - '8005:8000'
     env_file:
