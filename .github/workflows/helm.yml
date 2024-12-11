@@ -1,0 +1,97 @@
+name: CD
+
+on:
+  push:
+    branches:
+      - development
+      - test
+      # - main
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ya-cloud-runner
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@master
+        
+      - name: Set environment variables
+        run: |
+          echo "IMAGE_TAG=${{ github.sha }}" >> $GITHUB_ENV
+          if [[ "${{ github.ref_name }}" == "development" ]]; then
+            echo "ENV=development" >> $GITHUB_ENV
+            echo "SUBDOMEN=dev." >> $GITHUB_ENV
+            echo "HOST=hyg-core.ru" >> $GITHUB_ENV
+            echo "CR_REGISTRY=crpvmtjopb89pkg16l6g" >> $GITHUB_ENV
+            echo "CR_REPOSITORY=p-promocode" >> $GITHUB_ENV
+            echo "CR_BRANCH=development" >> $GITHUB_ENV
+            echo "NODE_GROUP_ID=catp04knvqpau69mrogs" >> $GITHUB_ENV
+            echo "LOCKBOX_ID=e6qau78k93cuqr241hfl" >> $GITHUB_ENV
+            echo "NAMESPACE=development" >> $GITHUB_ENV
+            echo "DIR=dev" >> $GITHUB_ENV
+          elif [[ "${{ github.ref_name }}" == "test" ]]; then
+            echo "ENV=test" >> $GITHUB_ENV
+            echo "SUBDOMEN=" >> $GITHUB_ENV
+            echo "HOST=test.ru" >> $GITHUB_ENV
+            echo "CR_REGISTRY=crpm9nsi8mt6bff9r0la" >> $GITHUB_ENV
+            echo "CR_REPOSITORY=p-promocode" >> $GITHUB_ENV
+            echo "CR_BRANCH=test" >> $GITHUB_ENV
+            echo "NODE_GROUP_ID=catb552pq3jcb5vbolbl" >> $GITHUB_ENV
+            echo "LOCKBOX_ID=e6qau78k93cuqr241hfl" >> $GITHUB_ENV
+            echo "NAMESPACE=test" >> $GITHUB_ENV
+            echo "DIR=test" >> $GITHUB_ENV
+          elif [[ "${{ github.ref_name }}" == "main" ]]; then
+            echo "ENV=prod" >> $GITHUB_ENV
+            echo "SUBDOMEN=" >> $GITHUB_ENV
+            echo "HOST=prod.ru" >> $GITHUB_ENV
+            echo "CR_REGISTRY=crptusav2km9iahv2qmo" >> $GITHUB_ENV
+            echo "CR_REPOSITORY=p-promocode" >> $GITHUB_ENV
+            echo "CR_BRANCH=main" >> $GITHUB_ENV
+            echo "NODE_GROUP_ID=catb552pq3jcb5vbolprod" >> $GITHUB_ENV
+            echo "LOCKBOX_ID=e6qau78k93cuqr241hfl" >> $GITHUB_ENV
+            echo "NAMESPACE=prod" >> $GITHUB_ENV
+            echo "DIR=prod" >> $GITHUB_ENV
+          fi        
+      - name: Copy files
+        run: cp -r $GITHUB_WORKSPACE/* ~/p-promocode/$DIR
+
+      - name: Login to Yandex Cloud Container Registry
+        id: login-cr
+        uses: yc-actions/yc-cr-login@v2
+        with:
+          yc-sa-json-credentials: ${{ secrets.YC_SA_JSON }}
+
+      - name: Build and Push image 
+        
+        run: |
+         cd ~/p-promocode/$DIR
+         docker build -t  cr.yandex/$CR_REGISTRY/$CR_REPOSITORY:$IMAGE_TAG --platform linux/amd64 . 
+         docker push cr.yandex/$CR_REGISTRY/$CR_REPOSITORY:$IMAGE_TAG
+        
+      - name: Delete image
+        run: docker image prune -af
+
+      - name: Clean up current directory before Helm deploy
+        run: rm -rf ./*   
+        if: ${{ always() }}
+
+      - name: Download Helm chart
+        env:
+          TOKEN: ${{ secrets.HELM_PAT_TOKEN }}
+        run: |
+          curl -L -H "Authorization: token $TOKEN" https://github.com/Patri2233/helm/tarball/$CR_BRANCH | tar -xz --wildcards --strip-components=3 '*charts/p-promocode'
+      - name: Run helm deploy
+        
+        run: |
+          helm upgrade --install p-promocode -n $NAMESPACE . \
+            --set host.host=$HOST \
+            --set host.subdomain=$SUBDOMEN \
+            --set eso.box_id=$LOCKBOX_ID \
+            --set env=$ENV \
+            --set image.repository=cr.yandex/$CR_REGISTRY/$CR_REPOSITORY \
+            --set image.tag=$IMAGE_TAG \
+            --set nodegroup=$NODE_GROUP_ID
+      - name: Clean up current directory after Helm deploy
+        run: rm -rf ./*
+        if: ${{ always() }}  
