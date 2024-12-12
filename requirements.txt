@@ -23,3 +23,7 @@ flake8
 isort
 mypy
 ruff
+
+sentry-sdk[fastapi]
+aiocontextvars
+aiohttp

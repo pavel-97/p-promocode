@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     # timestamp for promocode
     WAITING_TIME_DAY: int
 
-    APPLICATION_NAME: str
+    APPLICATION_NAME: str = "promocode"
 
     # .env file
     model_config = SettingsConfigDict(env_file=".env")
