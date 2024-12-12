@@ -15,7 +15,15 @@ else:
     DATABASE_PARAMS = {"echo": False}
 
 
-async_engine = create_async_engine(DATABASE_URL, **DATABASE_PARAMS)
+async_engine = create_async_engine(
+    DATABASE_URL,
+    connect_args={
+        "server_settings": {
+            "application_name": settings.APPLICATION_NAME
+            }
+        },
+    **DATABASE_PARAMS
+    )
 async_session_maker = async_sessionmaker(async_engine, expire_on_commit=False)
 
 
