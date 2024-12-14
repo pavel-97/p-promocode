@@ -1,3 +1,32 @@
+[tool.poetry]
+name = "promocode"
+authors = ["pavel-97"]
+version = "0.1.0"
+description = ""
+
+[tool.poetry.dependencies]
+python = "3.11.11"
+uvicorn = "0.32.1"
+fastapi = "0.115.6"
+sqlalchemy = "2.0.36"
+sqlalchemy-easy-softdelete = "0.8.3"
+alembic = "1.14.0"
+asyncpg = "0.30.0"
+psycopg2-binary = "2.9.10"
+pydantic-settings = "2.6.1"
+pytest = "8.3.4"
+pytest-asyncio = "0.24.0"
+httpx = "0.28.1"
+pandas = "2.2.3"
+python-multipart = "0.0.19"
+openpyxl = "3.1.5"
+black = "24.10.0"
+flake8 = "7.1.1"
+isort = "5.13.2"
+mypy = "1.13.0"
+ruff = "0.8.2"
+sentry-sdk = "2.19.2"
+
 [tool.pytest.ini_options]
 pythonpath = [
     ".", "src"
