@@ -30,7 +30,7 @@ class SoftDeleteMixin(generate_soft_delete_mixin_class()):
 
 
 class Base(DeclarativeBase):
-    ...
+    pass
 
 
 async def get_db():
