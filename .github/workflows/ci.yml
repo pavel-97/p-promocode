@@ -11,6 +11,22 @@ jobs:
 
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres
+        env:
+          POSTGRES_USER: postgres_test
+          POSTGRES_DB: promocode_db_tes
+          POSTGRES_PASSWORD: 321
+          POSTGRES_HOST: localhost
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -63,3 +79,5 @@ jobs:
       - name: Run flake8
         run: poetry run flake8 src
       
+      - name: Run pytest
+        run: poetry run pytest -vs tests/api
