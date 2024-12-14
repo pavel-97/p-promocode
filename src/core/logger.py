@@ -4,8 +4,8 @@ import os
 import sys
 import time
 from functools import wraps
-from pathlib import Path
 from logging.handlers import RotatingFileHandler
+from pathlib import Path
 from typing import Any, Awaitable, Callable, TypeVar
 
 from src.config import settings
@@ -34,9 +34,7 @@ console_handler.setFormatter(ColorFormatter(fmt, datefmt))
 logger.addHandler(console_handler)
 
 file_handler = RotatingFileHandler(
-    BASE_DIR / 'logs' / 'app_log.log',
-    maxBytes=5 * 1024 * 1024,
-    backupCount=3
+    BASE_DIR / "logs" / "app_log.log", maxBytes=5 * 1024 * 1024, backupCount=3
 )
 file_handler.setFormatter(FileFormatter(fmt, datefmt))
 logger.addHandler(file_handler)
@@ -60,9 +58,8 @@ def get_filename(func: Callable) -> str:
     """Return filename which run func"""
     calling_module = inspect.getmodule(func)
     filename = (
-        calling_module.__file__[4:]
-        if calling_module else "unknow"
-        )  # type: ignore
+        calling_module.__file__[4:] if calling_module else "unknow"
+    )  # type: ignore
     return filename
 
 
