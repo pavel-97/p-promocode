@@ -29,7 +29,8 @@ class SoftDeleteMixin(generate_soft_delete_mixin_class()):
     deleted_at: datetime
 
 
-class Base(DeclarativeBase): ...
+class Base(DeclarativeBase):
+    ...
 
 
 async def get_db():
