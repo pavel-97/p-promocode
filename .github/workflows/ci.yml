@@ -18,7 +18,6 @@ jobs:
           POSTGRES_USER: postgres_test
           POSTGRES_DB: promocode_db_tes
           POSTGRES_PASSWORD: 321
-          POSTGRES_HOST: 127.0.0.1
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -63,7 +62,7 @@ jobs:
           echo POSTGRES_USER_TEST=postgres_test >> .env
           echo POSTGRES_DB_TEST=promocode_db_test >> .env
           echo POSTGRES_PASSWORD_TEST=321 >> .env
-          echo POSTGRES_HOST_TEST=127.0.0.1 >> .env
+          echo POSTGRES_HOST_TEST=localhost >> .env
           echo WAITING_TIME_DAY=14 >> .env
           echo APPLICATION_NAME=promocode >> .env
           cat .env
