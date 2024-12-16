@@ -18,12 +18,10 @@ else:
 async_engine = create_async_engine(
     DATABASE_URL,
     connect_args={
-        "server_settings": {
-            "application_name": settings.APPLICATION_NAME
-            }
-        },
+        "server_settings": {"application_name": settings.APPLICATION_NAME}
+    },
     **DATABASE_PARAMS
-    )
+)
 async_session_maker = async_sessionmaker(async_engine, expire_on_commit=False)
 
 
@@ -32,7 +30,7 @@ class SoftDeleteMixin(generate_soft_delete_mixin_class()):
 
 
 class Base(DeclarativeBase):
-    ...
+    pass
 
 
 async def get_db():

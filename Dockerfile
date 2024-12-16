@@ -1,4 +1,4 @@
-FROM python:3.11-alpine
+FROM python:3.12.2-alpine
 
 ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
@@ -6,7 +6,9 @@ ENV PYTHONUNBUFFERED 1
 WORKDIR /app
 
 COPY . /app
-COPY requirements.txt /app/requirements.txt
 
-RUN pip install -r /app/requirements.txt
-CMD ["sh", "-c", "uvicorn src.main:app --port 8000 --host 0.0.0.0 --reload"]
+ENV POETRY_VERSION=1.8.2
+RUN pip install "poetry==$POETRY_VERSION"
+RUN poetry install
+
+CMD ["sh", "-c", "poetry run uvicorn src.main:app --port 8000 --host 0.0.0.0 --reload"]
