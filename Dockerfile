@@ -1,4 +1,4 @@
-FROM python:3.11-alpine
+FROM python:3.12.2-alpine
 
 EXPOSE 8005
 
@@ -9,7 +9,7 @@ WORKDIR /app
 
 COPY . /app
 
-ENV POETRY_VERSION=1.6.1
+ENV POETRY_VERSION=1.8.2
 RUN pip install "poetry==$POETRY_VERSION"
 RUN poetry install
 
