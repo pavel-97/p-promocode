@@ -1,4 +1,5 @@
 import json
+from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
 
@@ -14,7 +15,7 @@ async def get_payload(request: Request) -> dict[str, int]:
     return payload
 
 
-async def get_user_id(payload=Depends(get_payload)) -> int:
+async def get_user_id(payload: Annotated[dict, Depends(get_payload)]) -> int:
     user_id = payload.get("user_id")
     if user_id is None:
         logger.error("Payload has no user_id")
