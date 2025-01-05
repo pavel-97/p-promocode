@@ -1,8 +1,9 @@
 from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from src.country.models import Country
 from src.database import Base, SoftDeleteMixin
+
+from .country import Country
 
 
 class Laboratory(Base, SoftDeleteMixin):

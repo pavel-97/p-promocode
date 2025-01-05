@@ -1,6 +1,5 @@
+from src.repositories.laboratory import LaboratoryRepository
 from src.utility.services import Service
-
-from .repositories import LaboratoryRepository
 
 
 class LaboratoryService(Service):

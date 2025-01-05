@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.country.routers import router as country_router
-from src.laboratory.routers import router as laboratory_router
-from src.loader.router import router as loader_router
-from src.promocode.routers import router as promocode_router
+from src.routers.country import router as country_router
+from src.routers.laboratory import router as laboratory_router
+from src.routers.loader import router as loader_router
+from src.routers.promocode import router as promocode_router
 
 from .config import settings
 

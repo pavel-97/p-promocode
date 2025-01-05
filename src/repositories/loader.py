@@ -3,10 +3,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from src.exceptions import NotFoundError
-from src.laboratory.models import Laboratory
-from src.promocode.models import Promocode
-
-from .file_reader import FileReader
+from src.models.laboratory import Laboratory
+from src.models.promocode import Promocode
+from src.utility.file_reader import FileReader
 
 
 class LoaderRepository:
@@ -14,7 +13,7 @@ class LoaderRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session: AsyncSession = session
 
-    async def load(self, file, laboratory_id: int, discount: int):
+    async def load(self, file, laboratory_id: int, discount: int) -> None:
         query_get_laboratory = (
             select(Laboratory)
             .options(selectinload(Laboratory.country))

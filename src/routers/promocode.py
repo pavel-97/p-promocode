@@ -1,4 +1,5 @@
 import logging
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path
 
@@ -6,9 +7,13 @@ from src.core.logger import log_decorator, logger
 from src.database import get_db
 from src.dependencies import get_user_id
 from src.exceptions import DatabaseError, NotFoundError, PromocodeError
-
-from .pyd import SDeletePromocode, SGivePromocode, SPromocode, SUserPromocode
-from .services import PromocodeService
+from src.pyds.promocode import (
+    SDeletePromocode,
+    SGivePromocode,
+    SPromocode,
+    SUserPromocode,
+)
+from src.services.promocode import PromocodeService
 
 router = APIRouter(
     prefix="/promocode",
@@ -19,7 +24,7 @@ router = APIRouter(
 @router.get("/{id}")
 @log_decorator(logging.INFO)
 async def get_promocode(
-    id: int = Path(gt=0), session=Depends(get_db)
+    id: Annotated[int, Path(..., gt=0)], session=Depends(get_db)
 ) -> SPromocode:
     """Router returns prmocode by id"""
 
@@ -47,7 +52,7 @@ async def get_promocodes(session=Depends(get_db)) -> list[SPromocode]:
 @router.delete("/{id}")
 @log_decorator(logging.INFO)
 async def delete_promocode(
-    id: int = Path(gt=0), session=Depends(get_db)
+    id: Annotated[int, Path(..., gt=0)], session=Depends(get_db)
 ) -> SDeletePromocode:
     """Router deletes promocode by id"""
 

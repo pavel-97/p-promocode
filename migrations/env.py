@@ -6,9 +6,9 @@ from sqlalchemy import pool
 from alembic import context
 
 from src.database import Base
-from src.promocode.models import Promocode, UserPromocode
-from src.country.models import Country
-from src.laboratory.models import Laboratory
+from src.models.promocode import Promocode, UserPromocode
+from src.models.country import Country
+from src.models.laboratory import Laboratory
 from src.config import settings
 
 # this is the Alembic Config object, which provides

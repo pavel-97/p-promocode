@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from src.country.pyd import SCountry
+from .country import SCountry
 
 
 class SLaboratory(BaseModel):

@@ -1,19 +1,20 @@
+from src.core.logger import logger
 from src.exceptions import DatabaseError, PromocodeError
+from src.repositories.promocode import PromocodeRepository
 from src.utility.services import Service
-
-from .repositories import PromocodeRepository
 
 
 class PromocodeService(Service):
     repository = PromocodeRepository
 
-    async def give_promocode(self, user_id, data):
+    async def give_promocode(self, user_id: int, data):
         try:
             if await self.repository(
                 session=self.session
             ).check_user_promocode(user_id=user_id):
                 result = await self.repository(session=self.session).give(
-                    user_id=user_id, laboratory_id=data.get("laboratory_id")
+                    user_id=user_id,
+                    laboratory_id=data.get("laboratory_id"),  # type: ignore
                 )
             else:
                 raise PromocodeError(
@@ -22,14 +23,16 @@ class PromocodeService(Service):
                     "You have got valid promocodes, use them.",
                 )
         except Exception as e:
+            logger.error(e)
             raise e
         return result
 
-    async def get_user_promocode(self, user_id):
+    async def get_user_promocode(self, user_id: int):
         try:
             results = await self.repository(
                 session=self.session
             ).get_user_promocodes(user_id=user_id)
         except DatabaseError as e:
+            logger.error(e)
             raise e
         return results

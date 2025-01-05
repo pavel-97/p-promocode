@@ -26,6 +26,7 @@ isort = "5.13.2"
 mypy = "1.13.0"
 ruff = "0.8.2"
 sentry-sdk = "2.19.2"
+pandas-stubs  = "2.2.3.241126"
 
 [tool.pytest.ini_options]
 pythonpath = [
@@ -38,3 +39,8 @@ line-length = 79
 
 [tool.isort]
 line_length = 79
+profile = "black"
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+disable_error_code = ["import-untyped"]

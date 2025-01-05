@@ -1,9 +1,12 @@
 from datetime import datetime
 
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.pool import NullPool
 from sqlalchemy_easy_softdelete.mixin import generate_soft_delete_mixin_class
+
+from src.core.logger import logger
 
 from .config import settings
 
@@ -25,7 +28,7 @@ async_engine = create_async_engine(
 async_session_maker = async_sessionmaker(async_engine, expire_on_commit=False)
 
 
-class SoftDeleteMixin(generate_soft_delete_mixin_class()):
+class SoftDeleteMixin(generate_soft_delete_mixin_class()):  # type: ignore
     deleted_at: datetime
 
 
@@ -37,7 +40,8 @@ async def get_db():
     async with async_session_maker() as session:
         try:
             yield session
-        except Exception:
+        except DBAPIError as e:
+            logger.error(e)
             await session.rollback()
             raise
         finally:

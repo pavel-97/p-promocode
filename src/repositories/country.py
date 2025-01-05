@@ -1,6 +1,5 @@
+from src.models.country import Country
 from src.utility.repositoty import Repository
-
-from .models import Country
 
 
 class CountryRepository(Repository):

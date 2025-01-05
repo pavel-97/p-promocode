@@ -1,17 +1,18 @@
+from typing import Sequence
+
 from sqlalchemy import insert, select
 from sqlalchemy.orm import selectinload
 
-from src.country.models import Country
 from src.exceptions import NotFoundError
+from src.models.country import Country
+from src.models.laboratory import Laboratory
 from src.utility.repositoty import Repository
-
-from .models import Laboratory
 
 
 class LaboratoryRepository(Repository):
     model = Laboratory
 
-    async def get(self, id: int):
+    async def get(self, id: int) -> Laboratory | None:
         """
         SELECT laboratory.name, country.name AS "country" FROM laboratory
         JOIN city ON laboratory.country_id=country.id
@@ -26,7 +27,7 @@ class LaboratoryRepository(Repository):
         result = (await self.session.execute(query)).scalar_one_or_none()
         return result
 
-    async def all(self):
+    async def all(self) -> Sequence[Laboratory]:
         """
         SELECT laboratory.name, country.name AS "country" FROM laboratory
         JOIN city ON laboratory.country_id=country.id
@@ -36,7 +37,7 @@ class LaboratoryRepository(Repository):
         result = (await self.session.execute(query)).scalars().all()
         return result
 
-    async def create(self, name: str, country_id: int):
+    async def create(self, name: str, country_id: int) -> Laboratory:
         """
         SELECT * FROM country
         WHERE country.id=country_id
@@ -75,7 +76,7 @@ class LaboratoryRepository(Repository):
         ).scalar_one()
         return result
 
-    async def update(self, id: int, data: dict):
+    async def update(self, id: int, data: dict) -> Laboratory | None:
         query_get_laboratories = select(Laboratory).where(Laboratory.id == id)
         query_get_country = select(Country).where(
             Country.name == data.get("country")
@@ -86,7 +87,7 @@ class LaboratoryRepository(Repository):
         ).scalar()
 
         if data.get("name") is not None:
-            laboratory.name = data.get("name")
+            laboratory.name = data.get("name")  # type: ignore
 
         if data.get("country") is not None:
             country = (
@@ -97,7 +98,7 @@ class LaboratoryRepository(Repository):
                     f"Not found country with name = {data.get('country')}",
                     "country",
                 )
-            laboratory.country_id = country.id
+            laboratory.country_id = country.id  # type: ignore
 
         await self.session.commit()
 
