@@ -1,27 +1,30 @@
+import logging
 from abc import ABC, abstractmethod
 from datetime import datetime
+from typing import Sequence
 
 from sqlalchemy import exists, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.core.logger import log_decorator
 from src.database import Base
 
 
 class ABCRepository(ABC):
 
     @abstractmethod
-    async def get(self):
+    async def get(self, *args, **kwargs):
         raise NotImplementedError
 
     @abstractmethod
-    async def all():
+    async def all(self, *args, **kwrgs):
         raise NotImplementedError
 
-    async def create(self):
+    async def create(self, *args, **kwargs):
         raise NotImplementedError
 
     @abstractmethod
-    async def update(self):
+    async def update(self, *args, **kwargs):
         raise NotImplementedError
 
 
@@ -31,26 +34,30 @@ class Repository(ABCRepository):
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def get(self, id: int):
-        query = select(self.model).where(self.model.id == id)
+    @log_decorator(logging.DEBUG)
+    async def get(self, id: int) -> Base | None:
+        query = select(self.model).where(self.model.id == id)  # type: ignore
         result = (await self.session.execute(query)).scalar_one_or_none()
         return result
 
-    async def all(self):
+    @log_decorator(logging.DEBUG)
+    async def all(self) -> Sequence[Base]:
         query = select(self.model)
         result = (await self.session.execute(query)).scalars().all()
         return result
 
-    async def create(self, **data):
+    @log_decorator(logging.DEBUG)
+    async def create(self, *args, **data) -> Base | None:
         query = insert(self.model).values(**data).returning(self.model)
         result = (await self.session.execute(query)).scalar()
         await self.session.commit()
         return result
 
-    async def update(self, id: int, data: dict):
+    @log_decorator(logging.DEBUG)
+    async def update(self, id: int, data: dict) -> Base | None:
         query = (
             update(self.model)
-            .where(self.model.id == id)
+            .where(self.model.id == id)  # type: ignore
             .values(**data)
             .returning(self.model)
         )
@@ -58,10 +65,11 @@ class Repository(ABCRepository):
         await self.session.commit()
         return result
 
-    async def delete(self, id: int):
+    @log_decorator(logging.DEBUG)
+    async def delete(self, id: int) -> Base | None:
         query = (
             update(self.model)
-            .where(self.model.id == id)
+            .where(self.model.id == id)  # type: ignore
             .values(deleted_at=datetime.now())
             .returning(self.model)
         )
@@ -69,7 +77,8 @@ class Repository(ABCRepository):
         await self.session.commit()
         return result
 
-    async def is_exists(self, id: int):
-        query = select(exists().where(self.model.id == id))
+    @log_decorator(logging.DEBUG)
+    async def is_exists(self, id: int) -> bool | None:
+        query = select(exists().where(self.model.id == id))  # type: ignore
         result = (await self.session.execute(query)).scalar()
         return result

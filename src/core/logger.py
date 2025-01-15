@@ -58,8 +58,10 @@ def get_filename(func: Callable) -> str:
     """Return filename which run func"""
     calling_module = inspect.getmodule(func)
     filename = (
-        calling_module.__file__[4:] if calling_module else "unknow"
-    )  # type: ignore
+        calling_module.__file__[4:]  # type: ignore
+        if calling_module
+        else "unknow"
+    )
     return filename
 
 

@@ -1,13 +1,17 @@
 import logging
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path
 
 from src.core.logger import log_decorator, logger
 from src.database import get_db
 from src.exceptions import AlreadyExistsError, DatabaseError, NotFoundError
-
-from .pyd import SCreateLaboratory, SLaboratory, SUpdateLaboratory
-from .services import LaboratoryService
+from src.pyds.laboratory import (
+    SCreateLaboratory,
+    SLaboratory,
+    SUpdateLaboratory,
+)
+from src.services.laboratory import LaboratoryService
 
 router = APIRouter(prefix="/laboratory", tags=["laboratury"])
 
@@ -28,7 +32,7 @@ async def get_laboratories(session=Depends(get_db)) -> list[SLaboratory]:
 @router.get("/{id}")
 @log_decorator(logging.INFO)
 async def get_laboratory(
-    id: int = Path(gt=0), session=Depends(get_db)
+    id: Annotated[int, Path(..., gt=0)], session=Depends(get_db)
 ) -> SLaboratory:
     """Router returns laboratory by id"""
 
@@ -60,7 +64,9 @@ async def create_laboratory(
 @router.patch("/{id}")
 @log_decorator(logging.INFO)
 async def update_laboratory(
-    data: SUpdateLaboratory, id: int = Path(gt=0), session=Depends(get_db)
+    data: SUpdateLaboratory,
+    id: Annotated[int, Path(..., gt=0)],
+    session=Depends(get_db),
 ) -> SLaboratory:
     """Router updates laboratory by id"""
 

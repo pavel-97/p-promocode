@@ -5,7 +5,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
 from src.database import Base, SoftDeleteMixin
-from src.laboratory.models import Laboratory
+
+from .laboratory import Laboratory
 
 
 class Promocode(Base, SoftDeleteMixin):

@@ -1,6 +1,8 @@
+import logging
+
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from src.core.logger import logger
+from src.core.logger import log_decorator, logger
 from src.exceptions import AlreadyExistsError, DatabaseError, NotFoundError
 
 from .repositoty import Repository
@@ -13,6 +15,7 @@ class Service:
         self.session = session
         self.name = self.repository.model.__name__.lower()
 
+    @log_decorator(logging.DEBUG)
     async def all(self):
         try:
             result = await self.repository(session=self.session).all()
@@ -21,6 +24,7 @@ class Service:
             raise DatabaseError("Database error")
         return result
 
+    @log_decorator(logging.DEBUG)
     async def get(self, id: int):
         try:
             result = await self.repository(session=self.session).get(id=id)
@@ -32,6 +36,7 @@ class Service:
             raise DatabaseError("Database error")
         return result
 
+    @log_decorator(logging.DEBUG)
     async def create(self, **data):
         try:
             result = await self.repository(session=self.session).create(**data)
@@ -41,7 +46,7 @@ class Service:
             raise DatabaseError("Database error")
         return result
 
-    async def update(self, id, **data):
+    async def update(self, id: int, **data):
         try:
             if not (
                 await self.repository(session=self.session).is_exists(id=id)
@@ -59,7 +64,7 @@ class Service:
             raise e
         return result
 
-    async def delete(self, id):
+    async def delete(self, id: int):
         try:
             if not (
                 await self.repository(session=self.session).is_exists(id=id)

@@ -1,12 +1,12 @@
 import logging
+from typing import Annotated
 
 from fastapi import APIRouter, Body, Depends, HTTPException, UploadFile, status
 
 from src.core.logger import log_decorator, logger
 from src.database import get_db
 from src.exceptions import AlreadyExistsError, NotFoundError, UnvalidTableError
-
-from .services import LoaderService
+from src.services.loader import LoaderService
 
 router = APIRouter(prefix="/loader", tags=["load promocodes"])
 
@@ -15,8 +15,8 @@ router = APIRouter(prefix="/loader", tags=["load promocodes"])
 @log_decorator(logging.INFO)
 async def load_promocodes(
     file: UploadFile,
-    laboratory_id: int = Body(..., gt=0),
-    discount: int = Body(..., ge=0, le=100),
+    laboratory_id: Annotated[int, Body(..., gt=0)],
+    discount: Annotated[int, Body(..., ge=0, le=100)],
     session=Depends(get_db),
 ):
     try:

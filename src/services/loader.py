@@ -2,8 +2,7 @@ from sqlalchemy.exc import IntegrityError
 
 from src.core.logger import logger
 from src.exceptions import AlreadyExistsError, UnvalidTableError
-
-from .repositories import LoaderRepository
+from src.repositories.loader import LoaderRepository
 
 
 class LoaderService:
@@ -11,7 +10,7 @@ class LoaderService:
     def __init__(self, session) -> None:
         self.session = session
 
-    async def load(self, file, laboratory_id, discount):
+    async def load(self, file, laboratory_id, discount) -> None:
         try:
             await LoaderRepository(session=self.session).load(
                 file=file, laboratory_id=laboratory_id, discount=discount

@@ -6,9 +6,9 @@ from httpx import AsyncClient, ASGITransport
 from src.main import app
 from src.config import settings
 from src.database import async_engine, Base
-from src.promocode.models import Promocode, UserPromocode
-from src.country.models import Country
-from src.laboratory.models import Laboratory
+from src.models.promocode import Promocode, UserPromocode
+from src.models.country import Country
+from src.models.laboratory import Laboratory
 
 
 @pytest.fixture(scope="session", autouse=True)

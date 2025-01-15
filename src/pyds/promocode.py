@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 
-from src.laboratory.pyd import SLaboratory
+from .laboratory import SLaboratory
 
 
 class SPromocode(BaseModel):
