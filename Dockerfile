@@ -12,4 +12,4 @@ COPY . /app
 RUN poetry config virtualenvs.create false \
   && poetry install --no-interaction --no-ansi
 
-CMD ["sh", "-c" , "poetry run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c" , "poetry run uvicorn src.main:app --reload --host 0.0.0.0 --port 8000"]
