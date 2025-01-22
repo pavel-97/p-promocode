@@ -1,4 +1,5 @@
 import logging
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Body, Depends, HTTPException, UploadFile, status
@@ -17,11 +18,17 @@ async def load_promocodes(
     file: UploadFile,
     laboratory_id: Annotated[int, Body(..., gt=0)],
     discount: Annotated[int, Body(..., ge=0, le=100)],
+    expiration_date: Annotated[date, Body(..., description="Год-месяц-число")],
     session=Depends(get_db),
 ):
+    """Router loads promocodes"""
+
     try:
         await LoaderService(session=session).load(
-            file=file, laboratory_id=laboratory_id, discount=discount
+            file=file,
+            laboratory_id=laboratory_id,
+            discount=discount,
+            expiration_date=expiration_date,
         )
     except (NotFoundError, AlreadyExistsError, UnvalidTableError) as e:
         logger.error(f"{e._detail}")

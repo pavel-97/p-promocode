@@ -10,10 +10,15 @@ class LoaderService:
     def __init__(self, session) -> None:
         self.session = session
 
-    async def load(self, file, laboratory_id, discount) -> None:
+    async def load(
+        self, file, laboratory_id, discount, expiration_date
+    ) -> None:
         try:
             await LoaderRepository(session=self.session).load(
-                file=file, laboratory_id=laboratory_id, discount=discount
+                file=file,
+                laboratory_id=laboratory_id,
+                discount=discount,
+                expiration_date=expiration_date,
             )
         except IntegrityError as e:
             logger.error(f"from service: {e}")

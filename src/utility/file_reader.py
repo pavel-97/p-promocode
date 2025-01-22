@@ -21,4 +21,4 @@ class FileReader:
             "xlsx": self.read_xlsx,
         }
 
-        return readers.get(self.file_format)().get("promocode")
+        return readers.get(self.file_format)().get("Номер купона")

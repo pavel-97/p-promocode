@@ -2,15 +2,15 @@ version: '3.7'
 
 services:
 
-  krakend:
-    image: devopsfaith/krakend:watch
-    ports:
-      - '8080:8080'
-    volumes:
-      - ./krakend:/etc/krakend
-    command: ["run", "-c", "/etc/krakend/krakend.json"]
-    networks:
-      - service_tier
+  # krakend:
+  #   image: devopsfaith/krakend:watch
+  #   ports:
+  #     - '8080:8080'
+  #   volumes:
+  #     - ./krakend:/etc/krakend
+  #   command: ["run", "-c", "/etc/krakend/krakend.json"]
+  #   networks:
+  #     - service_tier
 
   web:
     build: .
@@ -27,7 +27,7 @@ services:
       - service_tier
 
   db:
-    image: postgres:15
+    image: postgres:16
     env_file:
       - .env
     environment:
@@ -45,8 +45,8 @@ services:
       - service_tier
 
 
-  db_test_2:
-    image: postgres:15
+  db_test:
+    image: postgres:16
     env_file:
       - .env
     environment:

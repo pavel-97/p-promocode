@@ -13,7 +13,9 @@ class LoaderRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session: AsyncSession = session
 
-    async def load(self, file, laboratory_id: int, discount: int) -> None:
+    async def load(
+        self, file, laboratory_id: int, discount: int, expiration_date
+    ) -> None:
         query_get_laboratory = (
             select(Laboratory)
             .options(selectinload(Laboratory.country))
@@ -33,6 +35,7 @@ class LoaderRepository:
                 code=code,
                 laboratory_id=laboratory_object.id,
                 discount=discount,
+                expiration_date=expiration_date,
             )
             self.session.add(new_promocode)
 
