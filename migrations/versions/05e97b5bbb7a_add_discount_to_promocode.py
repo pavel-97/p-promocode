@@ -1,8 +1,8 @@
-"""init
+"""add discount to promocode
 
-Revision ID: 72753146a12b
+Revision ID: 05e97b5bbb7a
 Revises: 
-Create Date: 2025-01-21 18:43:18.607524
+Create Date: 2024-11-06 18:50:49.178834
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '72753146a12b'
+revision: str = '05e97b5bbb7a'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -48,7 +48,6 @@ def upgrade() -> None:
     sa.Column('code', sa.String(), nullable=False),
     sa.Column('discount', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.TIMESTAMP(), server_default=sa.text('now()'), nullable=False),
-    sa.Column('expiration_date', sa.TIMESTAMP(), nullable=False),
     sa.Column('laboratory_id', sa.Integer(), nullable=False),
     sa.Column('user_promocode_id', sa.Integer(), nullable=True),
     sa.Column('timestamp', sa.Integer(), nullable=True),
@@ -73,3 +72,4 @@ def downgrade() -> None:
     op.drop_table('user_promocode')
     op.drop_table('country')
     # ### end Alembic commands ###
+    
