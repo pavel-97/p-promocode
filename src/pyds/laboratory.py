@@ -1,6 +1,7 @@
 from pydantic import BaseModel, Field
 
 from .country import SCountry
+from .paginator import SPaginatorResponse
 
 
 class SLaboratory(BaseModel):
@@ -17,3 +18,7 @@ class SCreateLaboratory(BaseModel):
 class SUpdateLaboratory(BaseModel):
     name: str | None = Field(default=None, min_length=4)
     country: str | None = None
+
+
+class SLaboratoryPaginatorResponse(SPaginatorResponse):
+    items: list[SLaboratory]

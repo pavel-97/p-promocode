@@ -32,7 +32,7 @@ async def test_give_promocode(ac: AsyncClient):
     response = await ac.post(
         "/promocode",
         headers={
-            "payload": '{"user_id": 1, "exp": 12345679, "iat": 123456789, "sub": "auth", "type": "user", "device_id": "123sad456"}'
+            "payload": '{"user_id": 1, "exp": 12345679, "iat": 123456789, "sub": "auth", "type": "user", "device_id": "123sad456", "name": "test_name"}'
         },
         json={
             "laboratory_id": 1
@@ -46,7 +46,7 @@ async def test_give_promocode_by_users(user_id, ac: AsyncClient):
     respose = await ac.post(
         "/promocode",
         headers={
-            "payload": '{' + f'"user_id": {user_id}' + ', "exp": 12345679, "iat": 123456789, "sub": "auth", "type": "user", "device_id": "123sad456"}'
+            "payload": '{' + f'"user_id": {user_id}' + ', "exp": 12345679, "iat": 123456789, "sub": "auth", "type": "user", "device_id": "123sad456", "name": "test_name"}'
         },
         json={
             "laboratory_id": 1,
@@ -60,7 +60,7 @@ async def test_give_promocode_by_invalid_laboratory_id(ac: AsyncClient):
     response = await ac.post(
         "/promocode",
         headers={
-            "payload": '{"user_id": 1, "exp": 12345679, "iat": 123456789, "sub": "auth", "type": "user", "device_id": "123sad456"}'
+            "payload": '{"user_id": 1, "exp": 12345679, "iat": 123456789, "sub": "auth", "type": "user", "device_id": "123sad456", "name": "test_name"}'
         },
         json={
             "laboratory_id": 2

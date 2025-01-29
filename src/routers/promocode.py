@@ -7,10 +7,12 @@ from src.core.logger import log_decorator, logger
 from src.database import get_db
 from src.dependencies import get_user_id
 from src.exceptions import DatabaseError, NotFoundError, PromocodeError
+from src.pyds.paginator import SPaginator
 from src.pyds.promocode import (
     SDeletePromocode,
     SGivePromocode,
     SPromocode,
+    SPromocodePaginatorResponse,
     SUserPromocode,
 )
 from src.services.promocode import PromocodeService
@@ -38,11 +40,11 @@ async def get_promocode(
 
 @router.get("")
 @log_decorator(logging.INFO)
-async def get_promocodes(session=Depends(get_db)) -> list[SPromocode]:
+async def get_promocodes(paginator: Annotated[SPaginator, Depends()], session=Depends(get_db)) -> SPromocodePaginatorResponse:
     """Router returns promocodes"""
 
     try:
-        result = await PromocodeService(session=session).all()
+        result = await PromocodeService(session=session, paginator=paginator).all()
     except (DatabaseError,) as e:
         logger.error(e._detail)
         raise HTTPException(status_code=e.status, detail=e.detail)

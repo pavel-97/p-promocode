@@ -9,8 +9,10 @@ from src.exceptions import AlreadyExistsError, DatabaseError, NotFoundError
 from src.pyds.laboratory import (
     SCreateLaboratory,
     SLaboratory,
+    SLaboratoryPaginatorResponse,
     SUpdateLaboratory,
 )
+from src.pyds.paginator import SPaginator
 from src.services.laboratory import LaboratoryService
 
 router = APIRouter(prefix="/laboratory", tags=["laboratury"])
@@ -18,11 +20,11 @@ router = APIRouter(prefix="/laboratory", tags=["laboratury"])
 
 @router.get("")
 @log_decorator(logging.INFO)
-async def get_laboratories(session=Depends(get_db)) -> list[SLaboratory]:
+async def get_laboratories(paginator: Annotated[SPaginator, Depends()], session=Depends(get_db)) -> SLaboratoryPaginatorResponse:
     """Router returns laboratories"""
 
     try:
-        result = await LaboratoryService(session=session).all()
+        result = await LaboratoryService(session=session, paginator=paginator).all()
     except (NotFoundError, DatabaseError) as e:
         logger.error(f"{e._detail}")
         raise HTTPException(status_code=e.status, detail=e.detail)

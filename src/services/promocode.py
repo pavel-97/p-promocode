@@ -1,10 +1,11 @@
 from src.core.logger import logger
 from src.exceptions import DatabaseError, PromocodeError
 from src.repositories.promocode import PromocodeRepository
+from src.utility.mixins import MixinPaginator
 from src.utility.services import Service
 
 
-class PromocodeService(Service):
+class PromocodeService(MixinPaginator, Service):
     repository = PromocodeRepository
 
     async def give_promocode(self, user_id: int, data):

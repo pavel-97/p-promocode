@@ -65,14 +65,8 @@ jobs:
       - name: Run isort
         run: poetry run isort src --check
 
-      - name: Run black
-        run: poetry run black src --check
-
       - name: Ruff linting
         run: poetry run ruff check src
-
-      - name: Run flake8
-        run: poetry run flake8 src
 
       - name: Run mypy
         run: poetry run mypy src

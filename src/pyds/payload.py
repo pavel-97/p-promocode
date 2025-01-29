@@ -8,5 +8,6 @@ class SPayload(BaseModel):
     iat: int = Field(gt=0)
     sub: str
     user_id: int = Field(gt=0)
+    name: str
     type: Literal["user", "admin"]
     device_id: str
