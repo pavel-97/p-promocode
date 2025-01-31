@@ -3,7 +3,6 @@ from datetime import date
 from pydantic import BaseModel, Field
 
 from .laboratory import SLaboratory
-from .paginator import SPaginatorResponse
 
 
 class SPromocode(BaseModel):
@@ -27,7 +26,3 @@ class SUserPromocode(BaseModel):
     id: int
     user_id: int
     promocodes: list[SPromocode]
-
-
-class SPromocodePaginatorResponse(SPaginatorResponse):
-    items: list[SPromocode]

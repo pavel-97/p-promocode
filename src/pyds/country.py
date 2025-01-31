@@ -1,7 +1,5 @@
 from pydantic import BaseModel, Field
 
-from .paginator import SPaginatorResponse
-
 
 class SCountry(BaseModel):
     id: int
@@ -14,7 +12,3 @@ class SCreateCountry(BaseModel):
 
 class SUpdateCountry(BaseModel):
     name: str = Field(min_length=2)
-    
-    
-class SCountryPaginatorResponse(SPaginatorResponse):
-    items: list[SCountry]

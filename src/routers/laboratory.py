@@ -1,7 +1,7 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
 from src.core.logger import log_decorator, logger
 from src.database import get_db
@@ -9,10 +9,9 @@ from src.exceptions import AlreadyExistsError, DatabaseError, NotFoundError
 from src.pyds.laboratory import (
     SCreateLaboratory,
     SLaboratory,
-    SLaboratoryPaginatorResponse,
     SUpdateLaboratory,
 )
-from src.pyds.paginator import SPaginator
+from src.pyds.paginator import SPaginator, SPaginatorResponse
 from src.services.laboratory import LaboratoryService
 
 router = APIRouter(prefix="/laboratory", tags=["laboratury"])
@@ -20,7 +19,10 @@ router = APIRouter(prefix="/laboratory", tags=["laboratury"])
 
 @router.get("")
 @log_decorator(logging.INFO)
-async def get_laboratories(paginator: Annotated[SPaginator, Depends()], session=Depends(get_db)) -> SLaboratoryPaginatorResponse:
+async def get_laboratories(
+    paginator: Annotated[SPaginator, Query()],
+    session=Depends(get_db)
+    ) -> SPaginatorResponse[SLaboratory]:
     """Router returns laboratories"""
 
     try:

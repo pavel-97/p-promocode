@@ -2,16 +2,6 @@ version: '3.7'
 
 services:
 
-  # krakend:
-  #   image: devopsfaith/krakend:watch
-  #   ports:
-  #     - '8080:8080'
-  #   volumes:
-  #     - ./krakend:/etc/krakend
-  #   command: ["run", "-c", "/etc/krakend/krakend.json"]
-  #   networks:
-  #     - service_tier
-
   web:
     build: .
     ports:
