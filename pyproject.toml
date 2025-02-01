@@ -34,12 +34,11 @@ pythonpath = [
 ]
 asyncio_mode="auto"
 
-[tool.black]
+[tool.ruff]
 line-length = 79
 
-[tool.isort]
-line_length = 79
-profile = "black"
+[tool.ruff.lint]
+extend-select = ["I"]
 
 [tool.mypy]
 plugins = ["pydantic.mypy"]

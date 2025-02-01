@@ -63,7 +63,7 @@ jobs:
           cat .env
 
       - name: Ruff linting
-        run: poetry run ruff check src --select I
+        run: poetry run ruff check src
 
       - name: Run mypy
         run: poetry run mypy src
