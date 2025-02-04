@@ -1,7 +1,7 @@
 from src.repositories.laboratory import LaboratoryRepository
-from src.utility.mixins import MixinPaginator
+from src.utility.mixins import MixinPaginatorService
 from src.utility.services import Service
 
 
-class LaboratoryService(MixinPaginator, Service):
+class LaboratoryService(MixinPaginatorService, Service):
     repository = LaboratoryRepository

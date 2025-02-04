@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Sequence
 
-from sqlalchemy import exists, insert, select, update
+from sqlalchemy import exists, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.logger import log_decorator
@@ -80,5 +80,11 @@ class Repository(ABCRepository):
     @log_decorator(logging.DEBUG)
     async def is_exists(self, id: int) -> bool | None:
         query = select(exists().where(self.model.id == id))  # type: ignore
+        result = (await self.session.execute(query)).scalar()
+        return result
+    
+    @property
+    async def count(self):
+        query = func.count(self.model.id)
         result = (await self.session.execute(query)).scalar()
         return result

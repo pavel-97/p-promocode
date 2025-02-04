@@ -11,6 +11,7 @@ class SPromocode(BaseModel):
     discount: int
     expiration_date: date
     laboratory: SLaboratory
+    timestamp: int | None
 
 
 class SDeletePromocode(BaseModel):

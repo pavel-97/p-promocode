@@ -6,10 +6,11 @@ from sqlalchemy.orm import selectinload
 from src.exceptions import NotFoundError
 from src.models.country import Country
 from src.models.laboratory import Laboratory
+from src.utility.mixins import MixinPaginatorRepository
 from src.utility.repositoty import Repository
 
 
-class LaboratoryRepository(Repository):
+class LaboratoryRepository(MixinPaginatorRepository, Repository):
     model = Laboratory
 
     async def get(self, id: int) -> Laboratory | None:
@@ -27,15 +28,22 @@ class LaboratoryRepository(Repository):
         result = (await self.session.execute(query)).scalar_one_or_none()
         return result
 
-    async def all(self) -> Sequence[Laboratory]:
+    async def all(self) -> tuple[int, Sequence[Laboratory]]:
         """
         SELECT laboratory.name, country.name AS "country" FROM laboratory
         JOIN city ON laboratory.country_id=country.id
         """
 
         query = select(Laboratory).options(selectinload(Laboratory.country))
-        result = (await self.session.execute(query)).scalars().all()
-        return result
+        result = (
+            (await self.session.execute(
+                query.offset(self.paginator.offset) # type: ignore
+                .limit(self.paginator.count) # type: ignore
+                )
+            ).scalars().all()
+            )
+        total_items = await super().count
+        return total_items, result
 
     async def create(self, name: str, country_id: int) -> Laboratory:
         """
