@@ -40,13 +40,14 @@ async def get_promocode(
 @router.get("")
 @log_decorator(logging.INFO)
 async def get_promocodes(
-    paginator: Annotated[SPaginator, Query()],
-    session=Depends(get_db)
-    ) -> SPaginatorResponse[SPromocode]:
+    paginator: Annotated[SPaginator, Query()], session=Depends(get_db)
+) -> SPaginatorResponse[SPromocode]:
     """Router returns promocodes"""
 
     try:
-        result = await PromocodeService(session=session, paginator=paginator).all()
+        result = await PromocodeService(
+            session=session, paginator=paginator
+        ).all()
     except (DatabaseError,) as e:
         logger.error(e._detail)
         raise HTTPException(status_code=e.status, detail=e.detail)

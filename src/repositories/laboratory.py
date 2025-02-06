@@ -36,12 +36,16 @@ class LaboratoryRepository(MixinPaginatorRepository, Repository):
 
         query = select(Laboratory).options(selectinload(Laboratory.country))
         result = (
-            (await self.session.execute(
-                query.offset(self.paginator.offset) # type: ignore
-                .limit(self.paginator.count) # type: ignore
+            (
+                await self.session.execute(
+                    query.offset(self.paginator.offset).limit(  # type: ignore
+                        self.paginator.count
+                    )  # type: ignore
                 )
-            ).scalars().all()
             )
+            .scalars()
+            .all()
+        )
         total_items = await super().count
         return total_items, result
 

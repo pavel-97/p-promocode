@@ -9,7 +9,6 @@ from src.utility.file_reader import FileReader
 
 
 class LoaderRepository:
-
     def __init__(self, session: AsyncSession) -> None:
         self.session: AsyncSession = session
 

@@ -16,7 +16,7 @@ async def get_payload(request: Request) -> SPayload:
 
 
 async def get_user_id(
-    payload: Annotated[SPayload, Depends(get_payload)]
+    payload: Annotated[SPayload, Depends(get_payload)],
 ) -> int:
     user_id = payload.user_id
     if user_id is None:

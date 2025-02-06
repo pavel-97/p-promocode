@@ -20,13 +20,14 @@ router = APIRouter(prefix="/laboratory", tags=["laboratury"])
 @router.get("")
 @log_decorator(logging.INFO)
 async def get_laboratories(
-    paginator: Annotated[SPaginator, Query()],
-    session=Depends(get_db)
-    ) -> SPaginatorResponse[SLaboratory]:
+    paginator: Annotated[SPaginator, Query()], session=Depends(get_db)
+) -> SPaginatorResponse[SLaboratory]:
     """Router returns laboratories"""
 
     try:
-        result = await LaboratoryService(session=session, paginator=paginator).all()
+        result = await LaboratoryService(
+            session=session, paginator=paginator
+        ).all()
     except (NotFoundError, DatabaseError) as e:
         logger.error(f"{e._detail}")
         raise HTTPException(status_code=e.status, detail=e.detail)

@@ -23,13 +23,14 @@ router = APIRouter(
 @router.get("")
 @log_decorator(logging.INFO)
 async def get_countries(
-    paginator: Annotated[SPaginator, Query()],
-    session=Depends(get_db)
-    ) -> SPaginatorResponse[SCountry]:
+    paginator: Annotated[SPaginator, Query()], session=Depends(get_db)
+) -> SPaginatorResponse[SCountry]:
     """Router returns list countries"""
 
     try:
-        result = await CounryService(session=session, paginator=paginator).all()
+        result = await CounryService(
+            session=session, paginator=paginator
+        ).all()
     except DatabaseError as e:
         logger.error(f"{e._detail}")
         raise HTTPException(status_code=e.status, detail=e.detail)

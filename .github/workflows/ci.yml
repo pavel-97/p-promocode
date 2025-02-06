@@ -65,6 +65,9 @@ jobs:
       - name: Ruff linting
         run: poetry run ruff check src
 
+      - name: Ruff linting
+        run: poetry run ruff format --check
+
       - name: Run mypy
         run: poetry run mypy src
       

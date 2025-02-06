@@ -11,7 +11,6 @@ from src.database import Base
 
 
 class ABCRepository(ABC):
-
     @abstractmethod
     async def get(self, *args, **kwargs):
         raise NotImplementedError
@@ -82,7 +81,7 @@ class Repository(ABCRepository):
         query = select(exists().where(self.model.id == id))  # type: ignore
         result = (await self.session.execute(query)).scalar()
         return result
-    
+
     @property
     async def count(self):
         query = func.count(self.model.id)

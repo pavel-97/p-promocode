@@ -5,4 +5,3 @@ from src.utility.services import Service
 
 class CounryService(MixinPaginatorService, Service):
     repository = CountryRepository
-    

@@ -5,4 +5,3 @@ from src.utility.repositoty import Repository
 
 class CountryRepository(MixinPaginatorRepository, Repository):
     model = Country
-    

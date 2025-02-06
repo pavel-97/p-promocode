@@ -6,7 +6,6 @@ from src.repositories.loader import LoaderRepository
 
 
 class LoaderService:
-
     def __init__(self, session) -> None:
         self.session = session
 
