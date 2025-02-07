@@ -28,9 +28,7 @@ async def get_countries(
     """Router returns list countries"""
 
     try:
-        result = await CounryService(
-            session=session, paginator=paginator
-        ).all()
+        result = await CounryService(session=session).all(paginator=paginator)
     except DatabaseError as e:
         logger.error(f"{e._detail}")
         raise HTTPException(status_code=e.status, detail=e.detail)

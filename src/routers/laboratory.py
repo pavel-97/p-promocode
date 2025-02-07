@@ -25,9 +25,9 @@ async def get_laboratories(
     """Router returns laboratories"""
 
     try:
-        result = await LaboratoryService(
-            session=session, paginator=paginator
-        ).all()
+        result = await LaboratoryService(session=session).all(
+            paginator=paginator
+        )
     except (NotFoundError, DatabaseError) as e:
         logger.error(f"{e._detail}")
         raise HTTPException(status_code=e.status, detail=e.detail)

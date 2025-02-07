@@ -15,35 +15,24 @@ from .paginator import Paginator
 class MixinPaginatorService:
     """class mixin"""
 
-    def __init__(
-        self, paginator: SPaginator | None = None, *args, **kwargs
-    ) -> None:
-        """Recreate init to add paginator"""
-
-        super().__init__(*args, **kwargs)
-        self.paginator = self.set_paginator(paginator)
-
     @log_decorator(logging.DEBUG)
-    async def all(self) -> dict[str, int | list[BaseModel]]:
+    async def all(
+        self, paginator: SPaginator
+    ) -> dict[str, int | list[BaseModel]]:
         """Recreate method all to extract data"""
 
         try:
             total_items, result = await self.repository(  # type: ignore
                 session=self.session,  # type: ignore
-            ).all(paginator=self.paginator)
+            ).all(paginator=Paginator(paginator.count, page=paginator.page))
         except SQLAlchemyError as e:
             logger.error(f"{e}")
             raise DatabaseError("Database error")
         return dict(
-            total_page=math.ceil(total_items / self.paginator.count),  # type: ignore
+            total_page=math.ceil(total_items / paginator.count),  # type: ignore
             total_items=total_items,
             items=result,
         )
-
-    def set_paginator(self, paginator: SPaginator | None) -> Paginator | None:
-        if paginator is None:
-            return None
-        return Paginator(count=paginator.count, page=paginator.page)
 
 
 class MixinPaginatorRepository:
