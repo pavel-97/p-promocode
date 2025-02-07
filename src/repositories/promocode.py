@@ -9,17 +9,25 @@ from src.exceptions import NotFoundError, PromocodeError
 from src.models.laboratory import Laboratory
 from src.models.promocode import Promocode, UserPromocode
 from src.utility.mixins import MixinPaginatorRepository
+from src.utility.paginator import Paginator
 from src.utility.repositoty import Repository
 
 
 class PromocodeRepository(MixinPaginatorRepository, Repository):
     model = Promocode
 
-    async def all(self) -> tuple[int, Sequence[Promocode]]:
-        query = select(Promocode).options(
-            selectinload(Promocode.laboratory).options(
-                selectinload(Laboratory.country)
+    async def all(
+        self, paginator: Paginator
+    ) -> tuple[int, Sequence[Promocode]]:
+        query = (
+            select(Promocode)
+            .options(
+                selectinload(Promocode.laboratory).options(
+                    selectinload(Laboratory.country)
+                )
             )
+            .offset(paginator.offset)
+            .limit(paginator.count)
         )
 
         result = (await self.session.execute(query)).scalars().all()

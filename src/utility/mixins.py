@@ -21,7 +21,7 @@ class MixinPaginatorService:
         """Recreate init to add paginator"""
 
         super().__init__(*args, **kwargs)
-        self.paginator = paginator
+        self.paginator = self.set_paginator(paginator)
 
     @log_decorator(logging.DEBUG)
     async def all(self) -> dict[str, int | list[BaseModel]]:
@@ -30,8 +30,7 @@ class MixinPaginatorService:
         try:
             total_items, result = await self.repository(  # type: ignore
                 session=self.session,  # type: ignore
-                paginator=self.paginator,
-            ).all()
+            ).all(paginator=self.paginator)
         except SQLAlchemyError as e:
             logger.error(f"{e}")
             raise DatabaseError("Database error")
@@ -41,32 +40,26 @@ class MixinPaginatorService:
             items=result,
         )
 
-
-class MixinPaginatorRepository:
-    """Class mixin"""
-
-    def __init__(
-        self, paginator: SPaginator | None = None, *args, **kwargs
-    ) -> None:
-        """Recreate init to add paginator"""
-
-        super().__init__(*args, **kwargs)
-        self.paginator = self.set_paginator(paginator)
-
-    @log_decorator(logging.DEBUG)
-    async def all(self) -> tuple[int, list[BaseModel]]:
-        """Recreate method all to limit data set and add elements total count"""
-
-        query = (
-            select(self.model)  # type: ignore
-            .offset(self.paginator.offset)
-            .limit(self.paginator.count)  # type: ignore
-        )
-        result = (await self.session.execute(query)).scalars().all()  # type: ignore
-        total_items = await super().count  # type: ignore
-        return total_items, result
-
     def set_paginator(self, paginator: SPaginator | None) -> Paginator | None:
         if paginator is None:
             return None
         return Paginator(count=paginator.count, page=paginator.page)
+
+
+class MixinPaginatorRepository:
+    """Class mixin"""
+
+    @log_decorator(logging.DEBUG)
+    async def all(
+        self, paginator: Paginator | None = None
+    ) -> tuple[int, list[BaseModel]]:
+        """Recreate method all to limit data set and add elements total count"""
+
+        query = (
+            select(self.model)  # type: ignore
+            .offset(paginator.offset)  # type: ignore
+            .limit(paginator.count)  # type: ignore
+        )
+        result = (await self.session.execute(query)).scalars().all()  # type: ignore
+        total_items = await super().count  # type: ignore
+        return total_items, result

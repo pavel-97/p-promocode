@@ -7,6 +7,7 @@ from src.exceptions import NotFoundError
 from src.models.country import Country
 from src.models.laboratory import Laboratory
 from src.utility.mixins import MixinPaginatorRepository
+from src.utility.paginator import Paginator
 from src.utility.repositoty import Repository
 
 
@@ -28,7 +29,9 @@ class LaboratoryRepository(MixinPaginatorRepository, Repository):
         result = (await self.session.execute(query)).scalar_one_or_none()
         return result
 
-    async def all(self) -> tuple[int, Sequence[Laboratory]]:
+    async def all(
+        self, paginator: Paginator
+    ) -> tuple[int, Sequence[Laboratory]]:
         """
         SELECT laboratory.name, country.name AS "country" FROM laboratory
         JOIN city ON laboratory.country_id=country.id
@@ -38,8 +41,8 @@ class LaboratoryRepository(MixinPaginatorRepository, Repository):
         result = (
             (
                 await self.session.execute(
-                    query.offset(self.paginator.offset).limit(  # type: ignore
-                        self.paginator.count
+                    query.offset(paginator.offset).limit(  # type: ignore
+                        paginator.count
                     )  # type: ignore
                 )
             )
