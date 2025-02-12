@@ -2,7 +2,6 @@ import pandas as pd
 
 
 class FileReader:
-
     def __init__(self, file) -> None:
         self.file = file
         self.file_format = file.filename.split(".")[-1]
@@ -21,4 +20,4 @@ class FileReader:
             "xlsx": self.read_xlsx,
         }
 
-        return readers.get(self.file_format)().get("promocode")
+        return readers.get(self.file_format)().get("Номер купона")

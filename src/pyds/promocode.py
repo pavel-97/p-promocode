@@ -1,3 +1,5 @@
+from datetime import date
+
 from pydantic import BaseModel, Field
 
 from .laboratory import SLaboratory
@@ -7,7 +9,9 @@ class SPromocode(BaseModel):
     id: int
     code: str
     discount: int
+    expiration_date: date
     laboratory: SLaboratory
+    timestamp: int | None
 
 
 class SDeletePromocode(BaseModel):

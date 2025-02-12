@@ -18,6 +18,7 @@ class Promocode(Base, SoftDeleteMixin):
     created_at: Mapped[date] = mapped_column(
         TIMESTAMP(timezone=False), server_default=func.now()
     )
+    expiration_date: Mapped[date] = mapped_column(TIMESTAMP(timezone=False))
     laboratory_id: Mapped[int] = mapped_column(ForeignKey("laboratory.id"))
     user_promocode_id: Mapped[int | None] = mapped_column(
         ForeignKey("user_promocode.id")

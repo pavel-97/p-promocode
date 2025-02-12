@@ -1,12 +1,17 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
 from src.core.logger import log_decorator, logger
 from src.database import get_db
 from src.exceptions import AlreadyExistsError, DatabaseError, NotFoundError
-from src.pyds.country import SCountry, SCreateCountry, SUpdateCountry
+from src.pyds.country import (
+    SCountry,
+    SCreateCountry,
+    SUpdateCountry,
+)
+from src.pyds.paginator import SPaginator, SPaginatorResponse
 from src.services.country import CounryService
 
 router = APIRouter(
@@ -17,11 +22,13 @@ router = APIRouter(
 
 @router.get("")
 @log_decorator(logging.INFO)
-async def get_countries(session=Depends(get_db)) -> list[SCountry]:
+async def get_countries(
+    paginator: Annotated[SPaginator, Query()], session=Depends(get_db)
+) -> SPaginatorResponse[SCountry]:
     """Router returns list countries"""
 
     try:
-        result = await CounryService(session=session).all()
+        result = await CounryService(session=session).all(paginator=paginator)
     except DatabaseError as e:
         logger.error(f"{e._detail}")
         raise HTTPException(status_code=e.status, detail=e.detail)

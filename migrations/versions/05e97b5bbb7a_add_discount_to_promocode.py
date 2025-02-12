@@ -72,3 +72,4 @@ def downgrade() -> None:
     op.drop_table('user_promocode')
     op.drop_table('country')
     # ### end Alembic commands ###
+    
