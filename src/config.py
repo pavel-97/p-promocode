@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     POSTGRES_PASSWORD_TEST: str
     POSTGRES_HOST_TEST: str
 
+    # GlitchTip
+    GLITCHTIP_DSN: str
+
     # timestamp for promocode
     WAITING_TIME_DAY: int
 
