@@ -1,5 +1,6 @@
-from typing import Literal
+from typing import Literal, Annotated
 
+from pydantic import AnyHttpUrl, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,7 +11,9 @@ class Settings(BaseSettings):
     # logging
     LOG_LEVEL: Literal["DEBUG", "INFO"]
 
-    CORS_ORIGINS: list[str]
+    CORS_ORIGINS: Annotated[
+        list[AnyHttpUrl], Field(validation_alias="CORS_ORIGINS")
+    ]
 
     # db params
     POSTGRES_USER: str
