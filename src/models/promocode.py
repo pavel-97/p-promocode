@@ -18,15 +18,15 @@ class Promocode(Base, SoftDeleteMixin):
     created_at: Mapped[date] = mapped_column(
         TIMESTAMP(timezone=False), server_default=func.now()
     )
-    expiration_date: Mapped[date | None] = mapped_column(
-        TIMESTAMP(timezone=False), default=None
+    expiration_date: Mapped[date] = mapped_column(
+        TIMESTAMP(timezone=False), server_default=func.now()
     )
     laboratory_id: Mapped[int] = mapped_column(ForeignKey("laboratory.id"))
     user_promocode_id: Mapped[int | None] = mapped_column(
         ForeignKey("user_promocode.id")
     )
 
-    timestamp: Mapped[int | None]
+    timestamp: Mapped[int | None] = mapped_column(default=None)
     is_activated: Mapped[bool] = mapped_column(default=False)
 
     laboratory: Mapped["Laboratory"] = relationship("Laboratory")
