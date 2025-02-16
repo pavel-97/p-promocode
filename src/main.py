@@ -8,9 +8,6 @@ from src.routers.promocode import router as promocode_router
 from .config import settings
 import sentry_sdk
 
-print(settings.CORS_ORIGINS)
-print([str(origin) for origin in settings.CORS_ORIGINS])
-
 sentry_sdk.init(
     settings.GLITCHTIP_DSN,
     traces_sample_rate=1.0
