@@ -26,7 +26,7 @@ class Promocode(Base, SoftDeleteMixin):
         ForeignKey("user_promocode.id")
     )
 
-    timestamp: Mapped[int | None] = mapped_column(default=None)
+    timestamp: Mapped[int | None]
     is_activated: Mapped[bool] = mapped_column(default=False)
 
     laboratory: Mapped["Laboratory"] = relationship("Laboratory")
