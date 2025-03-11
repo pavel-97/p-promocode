@@ -82,7 +82,9 @@ async def give_promocode(
         )
     except (PromocodeError, NotFoundError) as e:
         logger.error(e._detail)
-        raise HTTPException(status_code=e.status, detail=e.detail)
+        raise HTTPException(
+            status_code=e.status, detail=e.detail, headers={"X-Code": "1202"}
+            )
     return result
 
 

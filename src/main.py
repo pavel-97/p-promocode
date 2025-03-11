@@ -1,3 +1,4 @@
+import sentry_sdk
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -5,8 +6,8 @@ from src.routers.country import router as country_router
 from src.routers.laboratory import router as laboratory_router
 from src.routers.loader import router as loader_router
 from src.routers.promocode import router as promocode_router
+
 from .config import settings
-import sentry_sdk
 
 sentry_sdk.init(
     settings.GLITCHTIP_DSN,
