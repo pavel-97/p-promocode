@@ -20,8 +20,7 @@ class PromocodeService(MixinPaginatorService, Service):
             else:
                 raise PromocodeError(
                     f"user (id={data.get('user_id')}"
-                    " have two valid promocodes)",
-                    "You have got valid promocodes, use them.",
+                    " have two valid promocodes)"
                 )
         except Exception as e:
             logger.error(e)
