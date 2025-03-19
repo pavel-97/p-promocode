@@ -9,8 +9,6 @@ from src.core.logger import log_decorator, logger
 from src.exceptions import DatabaseError
 from src.pyds.paginator import SPaginator
 
-from .paginator import Paginator
-
 
 class MixinPaginatorService:
     """class mixin"""
@@ -24,12 +22,14 @@ class MixinPaginatorService:
         try:
             total_items, result = await self.repository(  # type: ignore
                 session=self.session,  # type: ignore
-            ).all(paginator=Paginator(paginator.count, page=paginator.page))
+            ).all(paginator=paginator)
         except SQLAlchemyError as e:
             logger.error(f"{e}")
             raise DatabaseError("Database error")
         return dict(
-            total_page=math.ceil(total_items / paginator.count),  # type: ignore
+            total_page=math.ceil(
+                total_items / (paginator.count or total_items or 1)
+            ),  # type: ignore
             total_items=total_items,
             items=result,
         )
@@ -39,16 +39,14 @@ class MixinPaginatorRepository:
     """Class mixin"""
 
     @log_decorator(logging.DEBUG)
-    async def all(
-        self, paginator: Paginator | None = None
-    ) -> tuple[int, list[BaseModel]]:
+    async def all(self, paginator: SPaginator) -> tuple[int, list[BaseModel]]:
         """Recreate method all to limit data set and add elements total count"""
 
-        query = (
-            select(self.model)  # type: ignore
-            .offset(paginator.offset)  # type: ignore
-            .limit(paginator.count)  # type: ignore
-        )
+        query = select(self.model)  # type: ignore
+        if all([paginator.count, paginator.page]):
+            query = query.offset(paginator.count * (paginator.page - 1)).limit(  # type: ignore
+                paginator.count
+            )
         result = (await self.session.execute(query)).scalars().all()  # type: ignore
         total_items = await super().count  # type: ignore
         return total_items, result
