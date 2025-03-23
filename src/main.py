@@ -9,10 +9,7 @@ from src.routers.promocode import router as promocode_router
 
 from .config import settings
 
-sentry_sdk.init(
-    settings.GLITCHTIP_DSN,
-    traces_sample_rate=1.0
-)
+sentry_sdk.init(settings.GLITCHTIP_DSN, traces_sample_rate=1.0)
 
 app = FastAPI()
 
@@ -27,5 +24,5 @@ app.add_middleware(
     allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"]
+    allow_headers=["*"],
 )

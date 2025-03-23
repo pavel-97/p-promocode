@@ -84,7 +84,7 @@ async def give_promocode(
         logger.error(e._detail)
         raise HTTPException(
             status_code=e.status, detail=e.detail, headers={"X-Code": "1202"}
-            )
+        )
     return result
 
 
