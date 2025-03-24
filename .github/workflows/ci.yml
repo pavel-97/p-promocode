@@ -60,7 +60,7 @@ jobs:
           echo POSTGRES_HOST_TEST=localhost >> .env
           echo WAITING_TIME_DAY=14 >> .env
           echo APPLICATION_NAME=promocode >> .env
-          echo GLITCHTIP_DSN= >>.env
+          echo GLITCHTIP_DSN= >> .env
           cat .env
 
       - name: Ruff linting
