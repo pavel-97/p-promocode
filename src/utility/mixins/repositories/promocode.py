@@ -56,8 +56,9 @@ class MixinPaginatorOrderByRepository:
             )
 
         query_fields = {
-            "id": self.query_all.offset(paginator.offset),
-            "laboratory_id": self.query_all.offset(paginator.offset),
+            "id": self.query_all,
+            "laboratory_id": self.query_all,
+            "discount": self.query_all,
             "laboratory_name": self.query_all.join(Laboratory),
             "country_name": self.query_all.join(Laboratory).join(Country),
             "user_id": self.query_all.join(UserPromocode).execution_options(
@@ -67,6 +68,7 @@ class MixinPaginatorOrderByRepository:
 
         query = (
             query_fields.get(paginator.field)  # type: ignore
+            .offset(paginator.offset)
             .limit(paginator.count)
             .order_by(order())
         )

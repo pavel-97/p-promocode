@@ -26,6 +26,7 @@ async def test_get_promocodes(ac: AsyncClient):
 @pytest.mark.parametrize("field, order", [
     ("id", "asc"), ("id", "desc"),
     ("laboratory_id", "asc"), ("laboratory_id", "desc"),
+    ("discount", "asc"), ("discount", "desc"),
     ("laboratory_name", "asc"), ("laboratory_name", "desc"),
     ("country_name", "asc"), ("country_name", "desc"),
     ("user_id", "asc"), ("user_id", "desc"),
