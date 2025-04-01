@@ -1,7 +1,13 @@
 from src.core.logger import logger
 from src.exceptions import DatabaseError, PromocodeError
-from src.repositories.promocode import PromocodeRepository
-from src.utility.mixins.services.paginator import MixinPaginatorService
+from src.repositories.promocode import (
+    PromocodeOrderByFieldRepository,
+    PromocodeRepository,
+)
+from src.utility.mixins.services.paginator import (
+    MixinPaginatorOrderByService,
+    MixinPaginatorService,
+)
 from src.utility.services import Service
 
 
@@ -39,3 +45,7 @@ class PromocodeService(MixinPaginatorService, Service):
             logger.error(e)
             raise e
         return results
+
+
+class PromocodeOrderByService(MixinPaginatorOrderByService, Service):
+    repository = PromocodeOrderByFieldRepository

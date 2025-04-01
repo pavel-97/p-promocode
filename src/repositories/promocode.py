@@ -8,6 +8,7 @@ from src.models.laboratory import Laboratory
 from src.models.promocode import Promocode, UserPromocode
 from src.utility.mixins.repositories.promocode import (
     CheckUserPromocodeByLaboratoryMixin,
+    MixinPaginatorOrderByRepository,
     MixinPaginatorRepository,
 )
 from src.utility.repositoty import Repository
@@ -24,15 +25,7 @@ class PromocodeRepository(
     )
 
     async def get(self, id: int) -> Promocode | None:
-        query = (
-            select(Promocode)
-            .options(
-                selectinload(Promocode.laboratory).options(
-                    selectinload(Laboratory.country)
-                )
-            )
-            .where(Promocode.id == id)
-        )
+        query = self.query_all.where(Promocode.id == id)
         result = (await self.session.execute(query)).scalar_one_or_none()
         return result
 
@@ -112,3 +105,14 @@ class PromocodeRepository(
             await self.session.commit()
             return await self.get_user_promocodes(user_id=user_id)
         return result
+
+
+class PromocodeOrderByFieldRepository(
+    MixinPaginatorOrderByRepository, Repository
+):
+    model = Promocode
+    query_all = select(model).options(
+        selectinload(model.laboratory).options(
+            selectinload(Laboratory.country)
+        )
+    )
