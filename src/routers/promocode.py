@@ -7,14 +7,18 @@ from src.core.logger import log_decorator, logger
 from src.database import get_db
 from src.dependencies import get_user_id
 from src.exceptions import DatabaseError, NotFoundError, PromocodeError
-from src.pyds.paginator import SPaginator, SPaginatorResponse
+from src.pyds.paginator import (
+    SPaginator,
+    SPaginatorOrderByField,
+    SPaginatorResponse,
+)
 from src.pyds.promocode import (
     SDeletePromocode,
     SGivePromocode,
     SPromocode,
     SUserPromocode,
 )
-from src.services.promocode import PromocodeService
+from src.services.promocode import PromocodeOrderByService, PromocodeService
 
 router = APIRouter(
     prefix="/promocode",
@@ -54,6 +58,24 @@ async def get_promocodes(
     return result
 
 
+@router.get("/order_by/")
+@log_decorator(logging.INFO)
+async def get_promocodes_order_by(
+    paginator: Annotated[SPaginatorOrderByField, Query()],
+    session=Depends(get_db),
+) -> SPaginatorResponse[SPromocode]:
+    """Router return promocodes order by"""
+
+    try:
+        result = await PromocodeOrderByService(session=session).all(
+            paginator=paginator
+        )
+    except (DatabaseError,) as e:
+        logger.error(e._detail)
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    return result
+
+
 @router.delete("/{id}")
 @log_decorator(logging.INFO)
 async def delete_promocode(
@@ -84,7 +106,7 @@ async def give_promocode(
         logger.error(e._detail)
         raise HTTPException(
             status_code=e.status, detail=e.detail, headers={"X-Code": "1202"}
-            )
+        )
     return result
 
 

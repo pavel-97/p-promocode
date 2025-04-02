@@ -21,6 +21,25 @@ async def test_get_promocode_by_id_invalide_id(ac: AsyncClient):
 async def test_get_promocodes(ac: AsyncClient):
     response = await ac.get("/promocode")
     assert response.status_code == 200
+    
+
+@pytest.mark.parametrize("field, order", [
+    ("id", "asc"), ("id", "desc"),
+    ("laboratory_id", "asc"), ("laboratory_id", "desc"),
+    ("discount", "asc"), ("discount", "desc"),
+    ("laboratory_name", "asc"), ("laboratory_name", "desc"),
+    ("country_name", "asc"), ("country_name", "desc"),
+    ("user_id", "asc"), ("user_id", "desc"),
+    ])
+async def test_get_promocodes_order_by_id(field: str, order: str, ac: AsyncClient):
+    response = await ac.get(
+        "/promocode/order_by/", 
+        params={
+            "field": field,
+            "order": order,
+            }
+        )
+    assert response.status_code == 200
 
 
 async def test_delete_promocode(ac: AsyncClient):

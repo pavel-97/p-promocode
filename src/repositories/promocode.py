@@ -1,49 +1,31 @@
 from datetime import datetime
-from typing import Sequence
 
 from sqlalchemy import select
 from sqlalchemy.orm import joinedload, selectinload
 
-from src.config import settings
 from src.exceptions import NotFoundError, PromocodeError
 from src.models.laboratory import Laboratory
 from src.models.promocode import Promocode, UserPromocode
-from src.utility.mixins import MixinPaginatorRepository
-from src.utility.paginator import Paginator
+from src.utility.mixins.repositories.promocode import (
+    CheckUserPromocodeByLaboratoryMixin,
+    MixinPaginatorOrderByRepository,
+    MixinPaginatorRepository,
+)
 from src.utility.repositoty import Repository
 
 
-class PromocodeRepository(MixinPaginatorRepository, Repository):
+class PromocodeRepository(
+    MixinPaginatorRepository, CheckUserPromocodeByLaboratoryMixin, Repository
+):
     model = Promocode
-
-    async def all(
-        self, paginator: Paginator
-    ) -> tuple[int, Sequence[Promocode]]:
-        query = (
-            select(Promocode)
-            .options(
-                selectinload(Promocode.laboratory).options(
-                    selectinload(Laboratory.country)
-                )
-            )
-            .offset(paginator.offset)
-            .limit(paginator.count)
+    query_all = select(model).options(
+        selectinload(model.laboratory).options(
+            selectinload(Laboratory.country)
         )
-
-        result = (await self.session.execute(query)).scalars().all()
-        total_items = await super().count
-        return total_items, result
+    )
 
     async def get(self, id: int) -> Promocode | None:
-        query = (
-            select(Promocode)
-            .options(
-                selectinload(Promocode.laboratory).options(
-                    selectinload(Laboratory.country)
-                )
-            )
-            .where(Promocode.id == id)
-        )
+        query = self.query_all.where(Promocode.id == id)
         result = (await self.session.execute(query)).scalar_one_or_none()
         return result
 
@@ -111,30 +93,26 @@ class PromocodeRepository(MixinPaginatorRepository, Repository):
                     )
                 )
             )
-            .where(UserPromocode.user_id == user_id)
+            .execution_options(include_deleted=True)
+            .filter(UserPromocode.user_id == user_id)
         )
         result = (
             (await self.session.execute(query)).unique().scalar_one_or_none()
         )
+
         if result is None:
             self.session.add(UserPromocode(user_id=user_id))
             await self.session.commit()
             return await self.get_user_promocodes(user_id=user_id)
         return result
 
-    async def check_user_promocode(self, user_id: int) -> bool:
-        result = await self.get_user_promocodes(user_id=user_id)
-        try:
-            promocode1, promocode2 = (
-                result.promocodes[-1],
-                result.promocodes[-2],
-            )
-            time = datetime.now().timestamp()
-            dt_1, dt_2 = time - promocode1, time - promocode2
-            if dt_1 > (settings.waiting_time) or dt_2 > (
-                settings.waiting_time
-            ):
-                return True
-            return False
-        except (IndexError, AttributeError):
-            return True
+
+class PromocodeOrderByFieldRepository(
+    MixinPaginatorOrderByRepository, Repository
+):
+    model = Promocode
+    query_all = select(model).options(
+        selectinload(model.laboratory).options(
+            selectinload(Laboratory.country)
+        )
+    )
