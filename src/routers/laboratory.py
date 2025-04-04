@@ -22,7 +22,11 @@ router = APIRouter(prefix="/laboratory", tags=["laboratury"])
 async def get_laboratories(
     paginator: Annotated[SPaginator, Query()], session=Depends(get_db)
 ) -> SPaginatorResponse[SLaboratory]:
-    """Router returns laboratories"""
+    """
+    Router returns laboratories
+    
+    role: user, admin
+    """
 
     try:
         result = await LaboratoryService(session=session).all(
@@ -39,7 +43,11 @@ async def get_laboratories(
 async def get_laboratory(
     id: Annotated[int, Path(..., gt=0)], session=Depends(get_db)
 ) -> SLaboratory:
-    """Router returns laboratory by id"""
+    """
+    Router returns laboratory by id
+    
+    role: user, admin
+    """
 
     try:
         result = await LaboratoryService(session=session).get(id=id)
@@ -54,7 +62,11 @@ async def get_laboratory(
 async def create_laboratory(
     data: SCreateLaboratory, session=Depends(get_db)
 ) -> SLaboratory:
-    """Router creates laboratory"""
+    """
+    Router creates laboratory
+    
+    role: admin
+    """
 
     try:
         result = await LaboratoryService(session=session).create(
@@ -73,7 +85,11 @@ async def update_laboratory(
     id: Annotated[int, Path(..., gt=0)],
     session=Depends(get_db),
 ) -> SLaboratory:
-    """Router updates laboratory by id"""
+    """
+    Router updates laboratory by id
+    
+    role: admin
+    """
 
     try:
         result = await LaboratoryService(session=session).update(

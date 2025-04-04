@@ -31,7 +31,11 @@ router = APIRouter(
 async def get_promocode(
     id: Annotated[int, Path(..., gt=0)], session=Depends(get_db)
 ) -> SPromocode:
-    """Router returns prmocode by id"""
+    """
+    Router returns prmocode by id
+    
+    role: admin
+    """
 
     try:
         result = await PromocodeService(session=session).get(id=id)
@@ -46,7 +50,11 @@ async def get_promocode(
 async def get_promocodes(
     paginator: Annotated[SPaginator, Query()], session=Depends(get_db)
 ) -> SPaginatorResponse[SPromocode]:
-    """Router returns promocodes"""
+    """
+    Router returns promocodes
+    
+    role: admin
+    """
 
     try:
         result = await PromocodeService(session=session).all(
@@ -64,7 +72,11 @@ async def get_promocodes_order_by(
     paginator: Annotated[SPaginatorOrderByField, Query()],
     session=Depends(get_db),
 ) -> SPaginatorResponse[SPromocode]:
-    """Router return promocodes order by"""
+    """
+    Router return promocodes order by
+    
+    role: admin
+    """
 
     try:
         result = await PromocodeOrderByService(session=session).all(
@@ -81,7 +93,11 @@ async def get_promocodes_order_by(
 async def delete_promocode(
     id: Annotated[int, Path(..., gt=0)], session=Depends(get_db)
 ) -> SDeletePromocode:
-    """Router deletes promocode by id"""
+    """
+    Router deletes promocode by id
+    
+    role: admin
+    """
 
     try:
         result = await PromocodeService(session=session).delete(id=id)
@@ -96,7 +112,11 @@ async def delete_promocode(
 async def give_promocode(
     data: SGivePromocode, user_id=Depends(get_user_id), session=Depends(get_db)
 ) -> SPromocode:
-    """Router gives promocode user"""
+    """
+    Router gives promocode user
+    
+    role: user, admin
+    """
 
     try:
         result = await PromocodeService(session=session).give_promocode(
@@ -114,7 +134,11 @@ async def give_promocode(
 async def get_user_promocode(
     user_id=Depends(get_user_id), session=Depends(get_db)
 ) -> SUserPromocode:
-    """Router returns promocodes user"""
+    """
+    Router returns promocodes user
+    
+    role: user
+    """
 
     try:
         results = await PromocodeService(session=session).get_user_promocode(

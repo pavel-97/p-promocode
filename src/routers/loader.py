@@ -21,7 +21,11 @@ async def load_promocodes(
     expiration_date: Annotated[date, Body(..., description="Год-месяц-число")],
     session=Depends(get_db),
 ):
-    """Router loads promocodes"""
+    """
+    Router loads promocodes
+    
+    role: admin
+    """
 
     try:
         await LoaderService(session=session).load(

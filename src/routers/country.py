@@ -25,7 +25,11 @@ router = APIRouter(
 async def get_countries(
     paginator: Annotated[SPaginator, Query()], session=Depends(get_db)
 ) -> SPaginatorResponse[SCountry]:
-    """Router returns list countries"""
+    """
+    Router returns list countries
+    
+    role: user, admin
+    """
 
     try:
         result = await CounryService(session=session).all(paginator=paginator)
@@ -40,7 +44,11 @@ async def get_countries(
 async def get_country(
     id: Annotated[int, Path(..., gt=0)], session=Depends(get_db)
 ) -> SCountry:
-    """Router returns country by id"""
+    """
+    Router returns country by id
+    
+    role: user, admin
+    """
 
     try:
         result = await CounryService(session=session).get(id=id)
@@ -55,7 +63,11 @@ async def get_country(
 async def create_country(
     data: SCreateCountry, session=Depends(get_db)
 ) -> SCountry:
-    """Router creates country and returns it"""
+    """
+    Router creates country and returns it
+    
+    role: admin
+    """
 
     try:
         result = await CounryService(session=session).create(name=data.name)
@@ -72,7 +84,11 @@ async def update_country(
     id: Annotated[int, Path(..., gt=0)],
     session=Depends(get_db),
 ) -> SCountry:
-    """Router gets country by id and updates"""
+    """
+    Router gets country by id and updates
+    
+    role: admin
+    """
 
     try:
         result = await CounryService(session=session).update(
